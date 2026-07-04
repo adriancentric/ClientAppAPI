@@ -1,5 +1,6 @@
 using ClientAppAPI.Models;
 using ClientAppAPI.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClientAppAPI.Controllers;
@@ -23,9 +24,9 @@ public class CarsController : ControllerBase
     // GET: /api/cars
     // Returns all cars from the service.
     [HttpGet]
-    public ActionResult<IEnumerable<Car>> GetAllCars()
+    public async Task<ActionResult<IEnumerable<Car>>> GetAllCars()
     {
-        return Ok(_carsService.GetAllCars());
+        return Ok(await _carsService.GetAllCars());
     }
 
     // GET: /api/cars/5
@@ -73,9 +74,8 @@ public class CarsController : ControllerBase
     }
 
     // DELETE: /api/cars/5
-    // Removes a car from the in-memory list.
-    // If the id does not exist, we return 404.
-    // If deletion succeeds, we return 204 No Content.
+    // Only users with the Admin role are allowed to delete cars.
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:int}")]
     public IActionResult DeleteCar(int id)
     {
